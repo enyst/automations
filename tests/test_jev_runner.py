@@ -330,6 +330,52 @@ class RunnerTests(unittest.TestCase):
                 r.classify_with_retry(None, {}, [], {})
         self.assertEqual(build.call_count, 1 + len(r.RETRY_BUDGETS))
 
+    def test_classify_retries_transient_502_then_succeeds(self):
+        calls = {"n": 0}
+        def classify(jev, state):
+            calls["n"] += 1
+            if calls["n"] == 1:
+                raise r.AuditError("http_502")
+            return ({"q": "ok"}, {"model": r.MODEL, "answers": {}}, 7)
+
+        with patch.object(r, "_build_state", return_value={"budget": None}) as build, \
+             patch.object(r, "classify", side_effect=classify), \
+             patch.object(r.time, "sleep") as sleep:
+            state, questions, result, latency = r.classify_with_retry(None, {}, [], {})
+
+        self.assertEqual(state, {"budget": None})
+        self.assertEqual(questions, {"q": "ok"})
+        self.assertEqual(calls["n"], 2)
+        self.assertEqual(build.call_count, 1)
+        sleep.assert_called_once()
+
+    def test_classify_retries_transient_then_fails_after_budget(self):
+        def classify(jev, state):
+            raise r.AuditError("http_502")
+
+        with patch.object(r, "_build_state", return_value={"budget": None}) as build, \
+             patch.object(r, "classify", side_effect=classify), \
+             patch.object(r.time, "sleep") as sleep:
+            with self.assertRaisesRegex(r.AuditError, "http_502"):
+                r.classify_with_retry(None, {}, [], {})
+
+        self.assertEqual(build.call_count, 1)
+        self.assertEqual(sleep.call_count, r.TRANSIENT_RETRIES)
+
+    def test_classify_does_not_retry_on_non_transient_5xx_variant(self):
+        # Unknown 5xx codes (e.g. http_520) are not in the transient allowlist.
+        def classify(jev, state):
+            raise r.AuditError("http_520")
+
+        with patch.object(r, "_build_state", return_value={"budget": None}) as build, \
+             patch.object(r, "classify", side_effect=classify), \
+             patch.object(r.time, "sleep") as sleep:
+            with self.assertRaisesRegex(r.AuditError, "http_520"):
+                r.classify_with_retry(None, {}, [], {})
+
+        self.assertEqual(build.call_count, 1)
+        sleep.assert_not_called()
+
 
 if __name__ == "__main__":
     unittest.main()
