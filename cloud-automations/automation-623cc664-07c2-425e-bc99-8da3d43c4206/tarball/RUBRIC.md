@@ -41,7 +41,7 @@ Jev; it does not apply to the new description-only candidates.
 
 ## Five independent Jev questions
 
-The pinned classifier is `jev-1.13.0`, using TypeSafe's
+The pinned classifier is `jev-1.14.0`, using TypeSafe's
 `https://api.typesafe.ai/v1/systemone`. The existing Cloud secret name is
 `TYPESAFE_API_KEY`; only the runtime reads its value. Each answer is a Noul:
 an estimated probability, not measured confidence or a statement of fact.

@@ -1,6 +1,6 @@
 # Jev English lint experiment
 
-A read-only, stdlib Python script sends public source to Jev 1.13.0. English
+A read-only, stdlib Python script sends public source to Jev 1.14.0. English
 policies define corrections; Python extracts AST candidates and supplies exact
 locations. Strong signals emit JSON `error` diagnostics with an alternative for
 the coding agent. No autonomous coding agent, builds, or automatic fixes. The PR adapter can publish warnings as described below.

@@ -128,7 +128,7 @@ class DiscoveryPolicy(unittest.TestCase):
 class JevPolicy(unittest.TestCase):
     def test_independent_pinned_noul_questions_and_multilabel_decision(self):
         request = core.classification_request(candidate())
-        self.assertEqual(request["model"], "jev-1.13.0")
+        self.assertEqual(request["model"], "jev-1.14.0")
         self.assertEqual(set(request["questions"]), {"design", "agent_behavior", "memory", "substance", "design_context"})
         self.assertTrue(all(q["type"] == "noul" for q in request["questions"].values()))
         decision = core.classify_decision(core.validate_classification(response(design=0.91)))

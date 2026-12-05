@@ -116,7 +116,7 @@ class Boundaries(unittest.TestCase):
         state=GitState(gh,"run",now=100)
         state.sha="previous-state"
         state.value={"version":1,"lease":{"owner":"run"},"seen":{},"day":"","attempts":0}
-        classifier={"model":"jev-1.13.0","probabilities":{"design":.8,"agent_behavior":.1,"memory":.1,
+        classifier={"model":"jev-1.14.0","probabilities":{"design":.8,"agent_behavior":.1,"memory":.1,
                     "substance":.8,"design_context":.1}}
         state.remember("subject","f"*64,"ready",policy_version=3,needs_info=True,classifier=classifier)
         saved=json.loads(base64.b64decode(gh.request.call_args.kwargs["data"]["content"]))
@@ -128,7 +128,7 @@ class Boundaries(unittest.TestCase):
         self.assertNotIn("classifier",saved["seen"]["subject"])
 
     def test_ready_cache_rejects_extra_text_legacy_scores_and_invalid_selection_before_save(self):
-        valid={"model":"jev-1.13.0","probabilities":{"design":.8,"agent_behavior":.1,"memory":.1,
+        valid={"model":"jev-1.14.0","probabilities":{"design":.8,"agent_behavior":.1,"memory":.1,
                "substance":.8,"design_context":.1}}
         invalid=[None, {**valid,"source_body":"must never enter state"},
                  {**valid,"probabilities":{**valid["probabilities"],"cross_repo":.9}},
@@ -154,7 +154,7 @@ class Boundaries(unittest.TestCase):
                 ledger={"day":"today","attempts":1,"items":{"prior-pr":{"status":"pending","actor_id":1}}}
                 state.value={"version":1,"lease":{"owner":"run","expires":9999},"seen":{},
                              "day":"today","attempts":2,"info_comments":ledger}
-                classifier={"model":"jev-1.13.0","probabilities":{"design":.8,"agent_behavior":.1,"memory":.1,
+                classifier={"model":"jev-1.14.0","probabilities":{"design":.8,"agent_behavior":.1,"memory":.1,
                             "substance":.8,"design_context":.1}}
                 while len(json_bytes(state.value)) < 230000:
                     n=len(state.value["seen"])

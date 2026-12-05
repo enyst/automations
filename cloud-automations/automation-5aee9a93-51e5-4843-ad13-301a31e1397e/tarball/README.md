@@ -5,7 +5,7 @@ operating configuration; check the Cloud definition and run receipts for live st
 
 Jev Fast Audit adds a compact scorecard to a pull request description. It calls
 TypeSafe's classifier directly through `POST https://api.typesafe.ai/v1/systemone`,
-pinned to **`jev-1.13.0`**. OpenHands supplies scheduling and a sandbox for the Python
+pinned to **`jev-1.14.0`**. OpenHands supplies scheduling and a sandbox for the Python
 script. The script starts no LLM conversation, escalation, or second review.
 
 ## Output and ownership

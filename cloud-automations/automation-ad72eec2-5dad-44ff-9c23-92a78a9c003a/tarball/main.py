@@ -14,7 +14,7 @@ import urllib.request
 from helpers import fire_callback, get_secret
 
 HERE = Path(__file__).resolve().parent
-MODEL = 'jev-1.13.0'
+MODEL = 'jev-1.14.0'
 # Experimental threshold, not a calibrated reliability guarantee.
 THRESHOLD = 0.95
 RULES = {

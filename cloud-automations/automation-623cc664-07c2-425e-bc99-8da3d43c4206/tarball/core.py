@@ -13,7 +13,7 @@ import re
 from datetime import datetime
 from urllib.parse import unquote, urlsplit
 
-MODEL = "jev-1.13.0"
+MODEL = "jev-1.14.0"
 TYPESAFE_ENDPOINT = "https://api.typesafe.ai/v1/systemone"
 SCHEMA_VERSION = 1
 POLICY_VERSION = 3

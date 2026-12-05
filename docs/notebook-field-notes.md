@@ -20,7 +20,7 @@ references.
    automation. Normalize the agent-sdk alias. Consider open, merged and closed
    subjects, excluding draft PRs and recent activity still settling.
 2. Apply deterministic scope, quiet-period, duplicate and budget checks.
-3. Ask pinned Jev `jev-1.13.0` six independent questions using only the PR/issue
+3. Ask pinned Jev `jev-1.14.0` six independent questions using only the PR/issue
    title and description plus up to four linked issue titles and descriptions.
    No diffs, fetched code or discussion comments enter this classifier. Its
    state is capped at 24,000 UTF-8 bytes; this is a transport bound, not a model
