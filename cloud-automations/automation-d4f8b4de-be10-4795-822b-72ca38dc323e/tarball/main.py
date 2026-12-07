@@ -71,9 +71,10 @@ Runtime-injected secrets (via conversation.update_secrets after Conversation cre
 # --- cheap pre-check: skip the whole run (no clone, no LLM) when there is no work ---
 import os as _os, sys as _sys
 _sys.path.insert(0, _os.path.dirname(_os.path.abspath(__file__)))
-_os.environ.setdefault("GATE_MODE", "server")
+# This is the Wednesday server runner; inherited modes cannot bypass selection.
+_os.environ["GATE_MODE"] = "server"
 import gate as _gate
-_gate.run()
+_GATE_SELECTION = _gate.run()
 
 import inspect
 import json
@@ -366,6 +367,8 @@ with workspace_ctx as workspace:
 
     # Build prompt with context sections
     context_sections = []
+    if _GATE_SELECTION is not None:
+        context_sections.append(_gate.selection_context(_GATE_SELECTION))
 
     # Add repos context if repos were cloned
     if repos_context:
@@ -404,6 +407,11 @@ More activity arrived on the same subject while this run was queued:
 
 {USER_PROMPT}"""
 
+    # Fail inside the workspace callback boundary if the deterministic source
+    # changed while setup ran. Do not ask a model to guess a replacement.
+    if _GATE_SELECTION is not None:
+        _gate.recheck_server_selection(_GATE_SELECTION)
+
     # Get LLM config via workspace/profile APIs
     print("\n=== GET_LLM ===")
     try:
@@ -420,28 +428,11 @@ More activity arrived on the same subject while this run was queued:
     print(f"  model: {llm.model}")
     print(f"  api_key present: {bool(llm.api_key)}")
 
-    # Get secrets via workspace
-    print("\n=== GET_SECRETS ===")
-    secrets = {}
-    try:
-        secrets = workspace.get_secrets()
-        print(f"  available: {list(secrets.keys()) or '(none)'}")
-    except Exception as e:
-        # Not a hard failure — user may not have secrets configured
-        print(f"  get_secrets() failed (ok if no secrets): {e}")
-
-    # Get MCP config via workspace
-    print("\n=== GET_MCP_CONFIG ===")
+    # Transpile jobs only need the verified bot's GitHub credential.
+    # Do not forward all personal secrets or unrelated MCP credentials.
+    from github_identity import github_secrets
+    secrets = github_secrets(workspace)
     mcp_config = {}
-    try:
-        mcp_config = _normalize_mcp_config(workspace.get_mcp_config())
-        if mcp_config:
-            print(f"  servers: {list(mcp_config.keys())}")
-        else:
-            print("  no MCP servers configured")
-    except Exception as e:
-        # Not a hard failure — user may not have MCP configured
-        print(f"  get_mcp_config() failed (ok if no MCP): {e}")
 
     # Get default agent with tools and condenser (CLI mode to disable browser)
     print("\n=== AGENT ===")

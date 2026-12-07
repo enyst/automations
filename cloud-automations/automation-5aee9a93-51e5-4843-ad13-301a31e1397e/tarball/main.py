@@ -29,6 +29,15 @@ VERSION = "2"
 # budgets are a data-driven ladder measured against its 64k-request / 32k-state
 # token limits; 128 KiB keeps all patches for typical large PRs (~40-44k tokens).
 RETRY_BUDGETS = (131072, 98304, 65536, 49152)
+# Transient Jev/TypeSafe gateway and rate-limit errors are retried in-place with
+# bounded backoff before the run reports failure. A 502 is a temporary upstream
+# gateway failure, not a defect in the PR or the request, so it must not flip the
+# whole nightly run to FAILED.
+TRANSIENT_ERRORS = frozenset(
+    {"http_408", "http_429", "http_500", "http_502", "http_503", "http_504", "network_unavailable"}
+)
+TRANSIENT_RETRIES = 3
+TRANSIENT_BACKOFF_SECONDS = (2.0, 5.0, 10.0)
 GITHUB = "https://api.github.com"
 TYPESAFE = "https://api.typesafe.ai"
 CLOUD = "https://app.all-hands.dev"
@@ -199,18 +208,44 @@ def _is_max_tokens(error):
     return isinstance(error, AuditError) and str(error) == "http_400" and "max_tokens_exceeded" in getattr(error, "http_body", "")
 
 
+def classify_once(jev, clean, rows, contents, budget):
+    """Build state at the given budget and classify once.
+
+    Transient gateway/rate-limit errors are retried in-place with bounded backoff,
+    then the final error propagates. Only the host's own transient failures are
+    retried; a deterministic rejection (e.g. max_tokens_exceeded) is not.
+    """
+    state = _build_state(clean, rows, contents, budget)
+    last = None
+    for attempt in range(TRANSIENT_RETRIES + 1):
+        try:
+            questions, result, latency = classify(jev, state)
+            return state, questions, result, latency
+        except AuditError as exc:
+            last = exc
+            if not (str(exc) in TRANSIENT_ERRORS):
+                raise
+            if attempt < TRANSIENT_RETRIES:
+                delay = TRANSIENT_BACKOFF_SECONDS[min(attempt, len(TRANSIENT_BACKOFF_SECONDS) - 1)]
+                time.sleep(delay)
+    raise last
+
+
 def classify_with_retry(jev, clean, rows, contents):
     """Classify, shrinking the transport budget when Jev rejects with max_tokens_exceeded.
 
     Only the state's omitted-hunk/context metadata changes on retry; the fetched
     source, merge base, and PR identity are unchanged, so coverage reasons already
     record which hunks were dropped for each reduced attempt.
+
+    A transient upstream error (502/503/504/429/408/network) is retried within each
+    budget before moving on, so a temporary gateway failure does not flip the whole
+    nightly run to FAILED.
     """
     last = None
     for budget in (None,) + RETRY_BUDGETS:
-        state = _build_state(clean, rows, contents, budget)
         try:
-            questions, result, latency = classify(jev, state)
+            state, questions, result, latency = classify_once(jev, clean, rows, contents, budget)
         except AuditError as exc:
             last = exc
             if _is_max_tokens(exc):
@@ -328,7 +363,7 @@ def select_targets(gh, config, event=None):
     return targets
 
 
-def callback(status):
+def callback(status, error=None):
     url = os.environ.get("AUTOMATION_CALLBACK_URL", "")
     if not url:
         return
@@ -336,8 +371,10 @@ def callback(status):
     if parsed.scheme != "https" or parsed.netloc != "app.all-hands.dev" or parsed.query or parsed.fragment:
         raise AuditError("invalid_callback_url")
     token = os.environ.get("AUTOMATION_CALLBACK_API_KEY") or os.environ.get("OPENHANDS_API_KEY", "")
-    API(CLOUD, token).request(parsed.path, "POST", {"status": status,
-        "run_id": os.environ.get("AUTOMATION_RUN_ID", "")})
+    body = {"status": status, "run_id": os.environ.get("AUTOMATION_RUN_ID", "")}
+    if error:
+        body["error"] = error
+    API(CLOUD, token).request(parsed.path, "POST", body)
 
 
 def run(argv=None):
@@ -380,7 +417,7 @@ if __name__ == "__main__":
         code = str(exc) if isinstance(exc, (AuditError, AuditValidationError)) else "automation_failed"
         print(json.dumps({"status": "failed", "error": code}))
         try:
-            callback("FAILED")
+            callback("FAILED", error=code)
         except Exception:
             print(json.dumps({"status": "callback_failed"}))
         sys.exit(1)

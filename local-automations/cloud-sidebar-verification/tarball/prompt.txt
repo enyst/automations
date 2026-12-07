@@ -1,0 +1,5 @@
+Run /verify-openhands's daily pass. Read and follow .agents/skills/verify-openhands/references/daily.md and its linked guidance.
+
+Use subagents where useful, with separate owned verification runs. Keep all verification in Cloud. Continue any existing daily-maintenance PR; otherwise publish at most one PR of proven map/harness corrections. Search existing issues before filing defects: if already reported, add new reproduction evidence to that issue instead of opening a duplicate. Do not repeat an existing comment without new information. Do not fix product code or merge PRs.
+
+Retain evidence, clean up owned resources, and report coverage, blockers and links. Respect the supplied run budget; without an explicit test-model budget, complete credential-free checks and mark model-backed checks blocked.

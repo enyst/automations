@@ -1,20 +1,22 @@
 {
+  "agent_profile_id": null,
   "enabled": true,
   "entrypoint": "python3 main.py",
   "keep_alive": false,
-  "model": "deep-pro",
+  "model": "deepseek-v4.1-flash",
   "name": "Jev Fast Audit",
   "preset_metadata": null,
   "prompt": null,
   "setup_script_path": null,
+  "state": "ACTIVE",
   "tarball_source": {
     "type": "internal",
     "url": null
   },
   "timeout": 240,
   "trigger": {
-    "schedule": "0 * * * *",
-    "timezone": "UTC",
-    "type": "cron"
+    "type": "cron",
+    "schedule": "0 0 * * *",
+    "timezone": "UTC"
   }
 }

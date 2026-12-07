@@ -12,8 +12,9 @@ import unittest
 from unittest.mock import patch, MagicMock
 
 
-SOURCE = Path(__file__).parents[1] / "sources/sdk-lifecycle-conformance"
-SCRIPTS = SOURCE.parents[1] / "scripts"
+ROOT = Path(__file__).resolve().parents[1]
+SOURCE = ROOT / "cloud-automations/automation-481e4de6-48b1-46b3-a99b-985e7b35ebd3/tarball"
+SCRIPTS = ROOT / "scripts"
 sys.path.insert(0, str(SOURCE))
 sys.path.insert(0, str(SCRIPTS))
 import prepare_experimental as prepare
@@ -195,7 +196,7 @@ class ExperimentalSetupTests(unittest.TestCase):
                     path.write_bytes(content)
 
     def test_dispatcher_command_runs_native_safe_setup_before_entrypoint(self):
-        definition = json.loads((SOURCE.parents[1] /
+        definition = json.loads((ROOT /
             "definitions/sdk-lifecycle-conformance-experimental.json").read_text())
         self.assertEqual(definition["setup_script_path"], "setup.sh")
         self.assertEqual(definition["entrypoint"], ".verifier-venv/bin/python self_contained.py")

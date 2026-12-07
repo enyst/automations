@@ -11,7 +11,7 @@ import re
 from collections import Counter
 from urllib.parse import quote, urlparse
 
-MODEL = "jev-1.13.0"
+MODEL = "jev-1.14.0"
 # Operational payload guard only, not a token/context limit. Jev validates its
 # 64k request and 32k state-plus-longest-question token limits server-side.
 # No official preflight tokenizer is published; never equate bytes with tokens.
