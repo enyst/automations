@@ -3,6 +3,10 @@
 Configuration and source history for Engel's OpenHands automations.
 Repository: `enyst/automations`, branch `main`.
 
+The [local project automations](definitions/local-project-automations/README.md) maintain
+Beads, draft weekly updates, respond to Slack mentions, and capture agent learnings
+in OpenHands project memory. Their installer targets a local Agent Canvas stack.
+
 ## Current baseline · October 9, 2026
 
 The deployed Cloud versions are the baseline. Each Cloud automation has one

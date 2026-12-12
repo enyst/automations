@@ -1,0 +1,26 @@
+{
+  "project-issues-upkeep": {
+    "name": "Project and issues upkeep",
+    "description": "Reconcile GitHub issues in the two enyst test repositories with their project Beads trackers.",
+    "schedule": "15 9 * * *",
+    "enabled": true
+  },
+  "draft-weekly-updates": {
+    "name": "Draft weekly project updates",
+    "description": "Write a private weekly draft from GitHub and Beads for the two enyst test repositories.",
+    "schedule": "0 10 * * 1",
+    "enabled": true
+  },
+  "respond-in-slack": {
+    "name": "Respond in Slack",
+    "description": "Reply in thread to direct bot mentions in the configured Slack test channel.",
+    "schedule": "*/15 * * * *",
+    "enabled": false
+  },
+  "agent-trace-learnings": {
+    "name": "Daily agent trace learnings",
+    "description": "Save reusable findings from local agent and ACP traces to OpenHands project memory.",
+    "schedule": "30 8 * * *",
+    "enabled": true
+  }
+}
